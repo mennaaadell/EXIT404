@@ -13,7 +13,9 @@ ALLOWED_ACTIONS={"inspect_object","collect_item","use_item","solve_puzzle","unlo
 
 def _require_game_state(state):
     if not isinstance(state,dict) or set(state)!=GAME_STATE_FIELDS: raise ValueError("Game State must contain exactly the shared Game State fields.")
-    if not isinstance(state["session_id"],str) or not isinstance(state["room_id"],str): raise ValueError("session_id and room_id must be strings.")
+    if not isinstance(state["session_id"],str) or not state["session_id"] or not isinstance(state["room_id"],str): raise ValueError("session_id and room_id must be non-empty strings.")
+    if state["room_id"] not in ROOMS: raise ValueError("Unknown room_id in Game State.")
+    if state["game_status"] not in {"in_progress","room_completed","escaped","failed"}: raise ValueError("Unknown game_status in Game State.")
     if any(not isinstance(state[k],list) for k in ("inventory","discovered_clues","solved_puzzles","available_actions")): raise ValueError("Game State collection fields must be lists.")
     if type(state["hint_level"]) is not int or state["hint_level"] < 0 or not isinstance(state["game_status"],str): raise ValueError("hint_level must be a non-negative integer and game_status a string.")
 def _action(name,target=None,parameters=None): return {"action":name,"target":target,"parameters":parameters or {}}
